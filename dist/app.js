@@ -39,6 +39,16 @@ const days = () => [...new Set(words.map(w => w.day).filter(d => d > 0))].sort((
 const dayWords = () => words.filter(w => w.day === studyDay).sort((a, b) => a.createdAt - b.createdAt);
 const currentWord = () => dayWords()[studyIndex];
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
+const englishWord = /^[A-Za-z]+(?:[ '\u2019-][A-Za-z]+)*$/;
+const koreanMeaning = value => /\p{Script=Hangul}/u.test(value) && /^[\p{Script=Hangul}\p{Number}\p{Punctuation}\s]+$/u.test(value);
+
+function entryProblem(term, meaning) {
+  if (!term) return { field: 'word', message: '영어 단어를 입력해주세요.' };
+  if (!englishWord.test(term)) return { field: 'word', message: '영어 단어에는 영문, 띄어쓰기, 하이픈, 아포스트로피만 사용할 수 있어요.' };
+  if (!meaning) return { field: 'meaning', message: '한글 뜻을 입력해주세요.' };
+  if (!koreanMeaning(meaning)) return { field: 'meaning', message: '뜻은 한글로 적어주세요. 숫자와 문장 부호는 함께 사용할 수 있어요.' };
+  return null;
+}
 
 function setView(view) {
   currentView = view;
@@ -169,30 +179,31 @@ $('studyMemo').addEventListener('input', event => {
 $('wordInput').addEventListener('keydown', event => {
   if (event.key === 'Enter') { event.preventDefault(); $('meaningInput').focus(); }
 });
+['wordInput', 'meaningInput'].forEach(id => $(id).addEventListener('input', () => {
+  $(id).removeAttribute('aria-invalid');
+  $('formMessage').textContent = '';
+}));
+$('memoInput').addEventListener('keydown', event => {
+  if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault(); $('addForm').requestSubmit();
+  }
+});
 $('addForm').addEventListener('submit', event => {
   event.preventDefault();
   const word = $('wordInput').value.trim();
   const meaning = $('meaningInput').value.trim();
-  if (!word || !meaning) { $('formMessage').textContent = '단어와 뜻을 모두 입력해주세요.'; return; }
-  words.push({ id: newId(), day: addDay, word, meaning, memo: '', createdAt: Date.now() + Math.random() });
+  const problem = entryProblem(word, meaning);
+  if (problem) {
+    const field = $(problem.field === 'word' ? 'wordInput' : 'meaningInput');
+    field.setAttribute('aria-invalid', 'true');
+    $('formMessage').textContent = problem.message;
+    field.focus();
+    return;
+  }
+  words.push({ id: newId(), day: addDay, word, meaning, memo: $('memoInput').value.trim(), createdAt: Date.now() + Math.random() });
   const saved = save();
   $('formMessage').textContent = saved ? `“${word}”가 ${dayLabel(addDay)}에 저장됐습니다.` : '브라우저 저장 공간에 저장할 수 없습니다.';
-  $('wordInput').value = ''; $('meaningInput').value = ''; $('wordInput').focus();
-  render();
-});
-$('bulkSave').addEventListener('click', () => {
-  const lines = $('bulkInput').value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  let added = 0;
-  for (const line of lines) {
-    const parts = line.split(/\t|\s+[–—-]\s+/, 2);
-    if (parts.length < 2 || !parts[0].trim() || !parts[1].trim()) continue;
-    words.push({ id: newId(), day: addDay, word: parts[0].trim().slice(0, 100), meaning: parts[1].trim().slice(0, 200), memo: '', createdAt: Date.now() + added });
-    added++;
-  }
-  if (!added) { $('bulkMessage').textContent = '단어와 뜻 사이를 Tab 또는 “ - ”로 구분해주세요.'; return; }
-  const saved = save();
-  $('bulkMessage').textContent = `${added}개 단어를 ${dayLabel(addDay)}에 ${saved ? '등록했습니다.' : '등록했지만 브라우저에 저장하지 못했습니다.'}${lines.length > added ? ` (${lines.length - added}줄은 형식이 맞지 않아 건너뜀)` : ''}`;
-  $('bulkInput').value = '';
+  $('wordInput').value = ''; $('meaningInput').value = ''; $('memoInput').value = ''; $('wordInput').focus();
   render();
 });
 
@@ -205,6 +216,7 @@ $('wordList').addEventListener('click', event => {
     const word = words.find(w => w.id === edit.dataset.edit); if (!word) return;
     editId = word.id;
     $('editDay').value = word.day; $('editWord').value = word.word; $('editMeaning').value = word.meaning; $('editMemo').value = word.memo || '';
+    $('editMessage').textContent = '';
     $('editDialog').showModal(); $('editWord').focus();
   }
   if (del) {
@@ -223,7 +235,9 @@ $('editForm').addEventListener('submit', event => {
   const word = words.find(w => w.id === editId); if (!word) return;
   const day = Number($('editDay').value);
   const term = $('editWord').value.trim(); const meaning = $('editMeaning').value.trim();
-  if (!Number.isInteger(day) || day < 1 || day > 999 || !term || !meaning) return;
+  if (!Number.isInteger(day) || day < 1 || day > 999) { $('editMessage').textContent = 'DAY는 1부터 999까지 입력해주세요.'; $('editDay').focus(); return; }
+  const problem = entryProblem(term, meaning);
+  if (problem) { $('editMessage').textContent = problem.message; $(problem.field === 'word' ? 'editWord' : 'editMeaning').focus(); return; }
   word.day = day; word.word = term; word.meaning = meaning; word.memo = $('editMemo').value;
   save(); closeEdit(); render();
 });

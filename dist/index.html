@@ -25,7 +25,7 @@
     <main>
       <section class="view study-view active" id="studyView" aria-labelledby="studyTitle">
         <div class="page-heading">
-          <div><p class="eyebrow">YOUR PERSONAL WORD BOOK</p><h1 id="studyTitle">오늘의 단어를<br>하나씩, 천천히.</h1></div>
+          <div><p class="eyebrow">YOUR PERSONAL WORD BOOK</p><h1 id="studyTitle">오늘의 단어</h1></div>
           <p class="heading-aside">단어를 보고, 뜻을 떠올리고,<br>기억하고 싶은 것을 적어두세요.</p>
         </div>
         <div class="study-layout">
@@ -60,12 +60,27 @@
       </section>
 
       <section class="view add-view" id="addView" aria-labelledby="addTitle" hidden>
-        <div class="page-heading compact"><div><p class="eyebrow">ADD NEW WORDS</p><h1 id="addTitle">단어 등록</h1></div><p class="heading-aside">단어 → Tab → 뜻 → Enter.<br>반복해서 빠르게 등록하세요.</p></div>
-        <div class="add-layout"><div class="entry-panel"><div class="panel-top"><div><span class="step-label">01 / DAY 선택</span><h2>어느 DAY에 넣을까요?</h2></div></div><div id="addDays" class="add-days"></div><div class="new-day-row"><button id="newDayBtn" class="text-link" type="button">+ 새 DAY 만들기</button><span id="selectedDayText"></span></div><div class="panel-divider"></div><div class="panel-top"><div><span class="step-label">02 / 단어 입력</span><h2>새 단어를 적어주세요.</h2></div></div><form id="addForm" autocomplete="off"><div class="field-grid"><label><span>단어</span><input id="wordInput" type="text" placeholder="예: serendipity" required maxlength="100" autocapitalize="off"></label><label><span>뜻</span><input id="meaningInput" type="text" placeholder="예: 뜻밖의 행운" required maxlength="200"></label></div><div class="entry-bottom"><span>뜻 칸에서 Enter를 누르면 바로 저장됩니다.</span><button class="pill pill-dark" type="submit">단어 저장</button></div></form><p class="form-message" id="formMessage" role="status" aria-live="polite"></p></div><aside class="add-aside"><span class="step-label">QUICK INPUT</span><h3>한 번에 여러 개<br>등록하기</h3><p>엑셀이나 메모장에서 복사한 단어를 붙여넣을 수 있어요. 한 줄에 단어와 뜻을 탭으로 구분해주세요.</p><textarea id="bulkInput" rows="7" placeholder="apple	사과&#10;book	책&#10;cloud	구름" aria-label="여러 단어 붙여넣기"></textarea><button class="pill pill-outline" id="bulkSave" type="button">여러 단어 등록</button><p id="bulkMessage" class="bulk-message" role="status" aria-live="polite"></p></aside></div>
+        <div class="page-heading compact"><div><p class="eyebrow">ADD A WORD</p><h1 id="addTitle">단어 등록</h1></div><p class="heading-aside">영어 단어와 한글 뜻을 적고 바로 저장하세요.</p></div>
+        <div class="add-layout">
+          <div class="entry-panel">
+            <div class="day-picker-heading"><div><span class="step-label">DAY 선택</span><h2>어느 DAY에 넣을까요?</h2></div><button id="newDayBtn" class="text-link" type="button">+ 새 DAY 만들기</button></div>
+            <div id="addDays" class="add-days"></div>
+            <span id="selectedDayText" class="sr-only" aria-live="polite"></span>
+            <form id="addForm" autocomplete="off" novalidate>
+              <div class="field-grid">
+                <label for="wordInput"><span class="field-label">영어 단어 <small>ENGLISH ONLY</small></span><input id="wordInput" type="text" placeholder="serendipity" maxlength="100" autocapitalize="off" spellcheck="false" lang="en" aria-describedby="wordHelp"><span class="field-help" id="wordHelp">영문, 띄어쓰기, 하이픈, 아포스트로피만 입력</span></label>
+                <label for="meaningInput"><span class="field-label">한글 뜻 <small>KOREAN ONLY</small></span><input id="meaningInput" type="text" placeholder="뜻밖의 행운" maxlength="200" lang="ko" aria-describedby="meaningHelp"><span class="field-help" id="meaningHelp">한글과 숫자, 문장 부호 입력 가능</span></label>
+              </div>
+              <label class="add-memo-label" for="memoInput"><span class="field-label">메모 <small>선택</small></span><textarea id="memoInput" rows="2" placeholder="예문이나 외우는 방법을 적어두세요."></textarea></label>
+              <div class="entry-bottom"><span>단어 → Tab → 뜻 → Enter로 빠르게 저장할 수 있어요.</span><button class="pill pill-dark" type="submit">단어 저장</button></div>
+            </form>
+            <p class="form-message" id="formMessage" role="status" aria-live="polite"></p>
+          </div>
+        </div>
       </section>
     </main>
     <footer><span>MONOWORD</span><span>작은 단어들이 쌓여, 나만의 언어가 됩니다.</span><span>© 2026</span></footer>
   </div>
-  <dialog id="editDialog" class="edit-dialog"><form id="editForm"><div class="dialog-head"><div><span class="step-label">EDIT WORD</span><h2>단어 수정</h2></div><button type="button" id="closeDialog" class="close-button" aria-label="닫기">×</button></div><label>DAY<input id="editDay" type="number" min="1" max="999" required></label><label>단어<input id="editWord" type="text" maxlength="100" required></label><label>뜻<input id="editMeaning" type="text" maxlength="200" required></label><label>메모<textarea id="editMemo" rows="3"></textarea></label><div class="dialog-actions"><button type="button" class="pill pill-outline" id="cancelEdit">취소</button><button type="submit" class="pill pill-dark">변경 저장</button></div></form></dialog>
+  <dialog id="editDialog" class="edit-dialog"><form id="editForm" novalidate><div class="dialog-head"><div><span class="step-label">EDIT WORD</span><h2>단어 수정</h2></div><button type="button" id="closeDialog" class="close-button" aria-label="닫기">×</button></div><label>DAY<input id="editDay" type="number" min="1" max="999" required></label><label>영어 단어<input id="editWord" type="text" maxlength="100" lang="en" required></label><label>한글 뜻<input id="editMeaning" type="text" maxlength="200" lang="ko" required></label><label>메모<textarea id="editMemo" rows="3"></textarea></label><p class="form-message" id="editMessage" role="status" aria-live="polite"></p><div class="dialog-actions"><button type="button" class="pill pill-outline" id="cancelEdit">취소</button><button type="submit" class="pill pill-dark">변경 저장</button></div></form></dialog>
 </body>
 </html>
