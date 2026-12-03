@@ -83,6 +83,7 @@ function renderStudy() {
   $('cardKicker').textContent = word ? `WORD ${String(studyIndex + 1).padStart(2, '0')}` : 'START HERE';
   $('cardWord').textContent = word ? word.word : '첫 단어를 등록해보세요';
   $('cardMeaning').textContent = word ? word.meaning : '';
+  $('cardMeaning').title = word ? word.meaning : '';
   $('cardHint').textContent = word ? (revealed ? '카드를 누르면 다시 단어만 보입니다' : '카드를 누르면 뜻이 보입니다') : '단어 등록 탭에서 DAY와 단어, 뜻을 입력하세요.';
   card.setAttribute('aria-label', word ? (revealed ? '뜻 감추기' : '뜻 확인') : '단어 등록으로 이동');
   $('revealWord').textContent = revealed ? '뜻 감추기' : '뜻 확인';
@@ -92,6 +93,26 @@ function renderStudy() {
   $('studyMemo').disabled = !word;
   $('studyMemo').value = word ? word.memo || '' : '';
   $('memoStatus').textContent = word ? '자동 저장' : '';
+  fitCardMeaning();
+}
+
+function fitCardMeaning() {
+  const meaning = $('cardMeaning');
+  meaning.style.fontSize = '';
+  meaning.classList.remove('scrollable');
+  if (!revealed || !currentWord()) return;
+  let size = window.innerWidth <= 720 ? 24 : 28;
+  meaning.style.fontSize = `${size}px`;
+  while (meaning.scrollWidth > meaning.clientWidth && size > 14) {
+    size -= 1;
+    meaning.style.fontSize = `${size}px`;
+  }
+  if (meaning.scrollWidth > meaning.clientWidth) {
+    meaning.classList.add('scrollable');
+    $('cardHint').textContent = '긴 뜻은 좌우로 밀어서 보세요';
+  } else {
+    $('cardHint').textContent = '카드를 누르면 다시 단어만 보입니다';
+  }
 }
 
 function renderAll() {
@@ -210,4 +231,5 @@ window.addEventListener('hashchange', () => {
   const view = location.hash.slice(1);
   if (['study', 'all', 'add'].includes(view)) setView(view);
 });
+window.addEventListener('resize', fitCardMeaning);
 setView(currentView);
